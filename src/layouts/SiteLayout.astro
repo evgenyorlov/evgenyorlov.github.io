@@ -1,0 +1,100 @@
+---
+import '../styles/site.css';
+import SiteSearch from '../components/SiteSearch.astro';
+import { siteDescription, siteName } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = siteDescription } = Astro.props;
+const pageTitle = title ? `${title} · ${siteName}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const navigation = [
+  { label: 'Writing', href: '/posts/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/index.xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch {
+        // The system preference still applies when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header page-width">
+      <a class="site-name" href="/">{siteName}</a>
+      <nav aria-label="Main navigation">
+        {navigation.map(({ label, href }) => (
+          <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+        <SiteSearch />
+        <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+          <span aria-hidden="true">◐</span>
+        </button>
+      </nav>
+    </header>
+    <main id="main-content" class="page-width">
+      <slot />
+    </main>
+    <footer class="site-footer page-width">
+      <small>© {new Date().getUTCFullYear()} {siteName}</small>
+      <div>
+        <a href="/resume/">Résumé</a>
+        <a href="/tags/">Tags</a>
+        <a href="/categories/">Categories</a>
+        <a href="/index.xml">RSS</a>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+      const root = document.documentElement;
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+
+      if (toggle) {
+        const isDark = () => (root.dataset.theme ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
+        const update = () => toggle.setAttribute('aria-pressed', String(isDark()));
+        update();
+        toggle.hidden = false;
+        systemTheme.addEventListener('change', update);
+        toggle.addEventListener('click', () => {
+          const theme = isDark() ? 'light' : 'dark';
+          root.dataset.theme = theme;
+          try {
+            localStorage.setItem('theme', theme);
+          } catch {
+            // The current page still updates when storage is unavailable.
+          }
+          update();
+        });
+      }
+    </script>
+  </body>
+</html>

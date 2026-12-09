@@ -1,0 +1,25 @@
+---
+import PostList from '../../components/PostList.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getPosts } from '../../posts';
+import { getTaxonomyTerms, taxonomies, taxonomyKeys } from '../../taxonomies';
+
+export async function getStaticPaths() {
+  const posts = await getPosts(import.meta.env.DEV);
+  return taxonomyKeys.flatMap((taxonomy) =>
+    getTaxonomyTerms(posts, taxonomy).map(({ label, slug, posts }) => ({
+      params: { taxonomy, term: slug },
+      props: { label, posts, taxonomy },
+    })),
+  );
+}
+
+const { label, posts, taxonomy } = Astro.props;
+---
+<SiteLayout title={label}>
+  <section class="standalone reading-width">
+    <p><a href={`/${taxonomy}/`}>{taxonomies[taxonomy]}</a></p>
+    <h1>{label}</h1>
+    <PostList posts={posts} />
+  </section>
+</SiteLayout>

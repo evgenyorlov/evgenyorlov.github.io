@@ -12,3 +12,5 @@ node_modules
 
 # Hugo
 public
+/dist/
+/.astro/
