@@ -30,7 +30,12 @@ const terms = taxonomyKeys.flatMap((taxonomy) =>
       <h1>{post.data.title}</h1>
       <div class="post-meta">
         <p class="muted"><time datetime={post.data.date.toISOString()}>{date}</time>{post.data.draft && ' · Draft'}</p>
-        <button class="zen-toggle" type="button" aria-label="Zen mode" aria-pressed="false" hidden>Zen mode</button>
+        <button class="zen-toggle" type="button" aria-label="Zen mode" aria-pressed="false" hidden>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M8 10h8m-8 4h6" />
+          </svg>
+          <span data-zen-label>Zen mode</span>
+        </button>
       </div>
       {post.data.description && <p class="post-intro">{post.data.description}</p>}
       {terms.length > 0 && (

@@ -1,11 +1,12 @@
 const article = document.querySelector<HTMLElement>('.post')!;
 const content = article.querySelector<HTMLElement>('.post-content')!;
 const zen = article.querySelector<HTMLButtonElement>('.zen-toggle')!;
+const zenLabel = zen.querySelector<HTMLElement>('[data-zen-label]')!;
 
 function setZenMode(enabled: boolean) {
   document.documentElement.classList.toggle('zen-mode', enabled);
   zen.setAttribute('aria-pressed', String(enabled));
-  zen.textContent = enabled ? 'Exit Zen mode' : 'Zen mode';
+  zenLabel.textContent = enabled ? 'Exit Zen mode' : 'Zen mode';
 }
 
 zen.hidden = false;
