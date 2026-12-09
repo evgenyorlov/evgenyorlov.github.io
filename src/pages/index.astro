@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import profile from '../../assets/profile.png';
+import BlueskyIcon from '../../assets/icons/bluesky.svg';
+import EmailIcon from '../../assets/icons/envelope.svg';
+import GitHubIcon from '../../assets/icons/github.svg';
+import LinkedInIcon from '../../assets/icons/linkedin.svg';
+import TelegramIcon from '../../assets/icons/telegram.svg';
+import PostList from '../components/PostList.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPosts } from '../posts';
+import { siteName } from '../site';
+
+const profileLinks = [
+  { label: 'Email', href: 'mailto:mail@eorlov.com', Icon: EmailIcon },
+  { label: 'GitHub', href: 'https://github.com/evgenyorlov', Icon: GitHubIcon },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/evgenyorlov/', Icon: LinkedInIcon },
+  { label: 'Telegram', href: 'https://t.me/eugeneorlov', Icon: TelegramIcon },
+  { label: 'Bluesky', href: 'https://bsky.app/profile/eorlov.com', Icon: BlueskyIcon },
+];
+const posts = (await getPosts()).slice(0, 3);
+---
+<SiteLayout>
+  <section class="profile" aria-labelledby="home-title">
+    <div>
+      <h1 id="home-title">{siteName}</h1>
+      <p class="profile-role">Machine learning engineer</p>
+      <p class="profile-intro">I build machine learning systems and write about what it takes to put them into production.</p>
+      <ul class="profile-links" aria-label="Elsewhere">
+        {profileLinks.map(({ label, href, Icon }) => (
+          <li>
+            <a href={href}><Icon aria-hidden="true" focusable="false" />{label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <Image src={profile} alt="Illustrated portrait of Evgeny Orlov" width={360} class="portrait" />
+  </section>
+  {posts.length > 0 && (
+    <section class="home-writing reading-width" aria-labelledby="writing-title">
+      <h2 id="writing-title">Recent writing</h2>
+      <PostList posts={posts} />
+      <a href="/posts/">All posts</a>
+    </section>
+  )}
+</SiteLayout>

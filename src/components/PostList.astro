@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props;
+const formatDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<ul class="post-list">
+  {posts.map(({ id, data }) => (
+    <li>
+      <a href={`/posts/${id}/`}>{data.title}</a>
+      <time datetime={data.date.toISOString()}>{formatDate.format(data.date)}</time>
+      {data.description && <p>{data.description}</p>}
+    </li>
+  ))}
+</ul>

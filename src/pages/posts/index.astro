@@ -1,0 +1,13 @@
+---
+import PostList from '../../components/PostList.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getPosts } from '../../posts';
+
+const posts = await getPosts(import.meta.env.DEV);
+---
+<SiteLayout title="Writing">
+  <section class="standalone reading-width">
+    <h1>Writing</h1>
+    {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet.</p>}
+  </section>
+</SiteLayout>

@@ -1,0 +1,173 @@
+<button
+  type="button"
+  class="search-trigger"
+  aria-haspopup="dialog"
+  aria-controls="site-search"
+  aria-keyshortcuts="Control+k Meta+k"
+  hidden
+>Search</button>
+
+<dialog id="site-search" aria-labelledby="search-title">
+  <header>
+    <h2 id="search-title">Search</h2>
+    <form method="dialog">
+      <button type="submit" class="search-close" aria-label="Close search">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+  </header>
+  <label for="search-query">Search pages and posts</label>
+  <input id="search-query" type="search" autocomplete="off" autofocus />
+  <p id="search-status" role="status"></p>
+  <ul id="search-results"></ul>
+</dialog>
+
+<script>
+  import type { SearchEntry } from '../pages/search.json';
+
+  const trigger = document.querySelector<HTMLButtonElement>('.search-trigger')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search')!;
+  const input = dialog.querySelector<HTMLInputElement>('#search-query')!;
+  const status = dialog.querySelector<HTMLParagraphElement>('#search-status')!;
+  const results = dialog.querySelector<HTMLUListElement>('#search-results')!;
+  let index: Promise<SearchEntry[]> | undefined;
+  let searchVersion = 0;
+
+  function openSearch() {
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+  }
+
+  async function search() {
+    const version = ++searchVersion;
+    const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    results.replaceChildren();
+    if (!terms.length) {
+      status.textContent = '';
+      return;
+    }
+
+    status.textContent = 'Searching…';
+    try {
+      index ??= fetch('/search.json').then((response) => {
+        if (!response.ok) throw new Error('Search index unavailable');
+        return response.json() as Promise<SearchEntry[]>;
+      });
+      const entries = await index;
+      if (version !== searchVersion) return;
+
+      const matches = entries.flatMap((entry) => {
+        const title = entry.title.toLowerCase();
+        const text = `${title} ${entry.description ?? ''} ${entry.text}`.toLowerCase();
+        const score = terms.filter((term) => title.includes(term)).length;
+        return terms.every((term) => text.includes(term)) ? [{ entry, score }] : [];
+      }).sort((left, right) => right.score - left.score);
+
+      const visibleMatches = matches.slice(0, 8);
+      status.textContent = matches.length > visibleMatches.length
+        ? `Showing ${visibleMatches.length} of ${matches.length} results`
+        : matches.length === 1 ? '1 result' : `${matches.length || 'No'} results`;
+      for (const { entry } of visibleMatches) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = entry.url;
+        link.textContent = entry.title;
+        item.append(link);
+        if (entry.description) {
+          const description = document.createElement('p');
+          description.textContent = entry.description;
+          item.append(description);
+        }
+        results.append(item);
+      }
+    } catch {
+      index = undefined;
+      if (version === searchVersion) status.textContent = 'Search is unavailable. Try again in a moment.';
+    }
+  }
+
+  trigger.hidden = false;
+  trigger.addEventListener('click', openSearch);
+  input.addEventListener('input', search);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+</script>
+
+<style>
+  .search-trigger {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .search-trigger:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  dialog {
+    width: min(38rem, calc(100% - 2rem));
+    max-height: min(36rem, calc(100dvh - 3rem));
+    margin: min(8dvh, 4rem) auto auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: var(--background);
+    color: var(--ink);
+  }
+
+  dialog::backdrop { background: rgb(0 0 0 / 55%); }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  h2,
+  ul { margin: 0; }
+
+  input {
+    display: block;
+    width: 100%;
+    margin: 0.25rem 0 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.25rem;
+    background: var(--code-background);
+    color: inherit;
+    font: inherit;
+  }
+
+  ul { padding: 0; list-style: none; }
+  ul :global(li) { padding: 0.65rem 0; border-top: 1px solid var(--rule); }
+  ul :global(p) { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .search-close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+    font: 1.65rem / 1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .search-close:hover {
+    background: var(--code-background);
+    color: var(--accent);
+  }
+</style>

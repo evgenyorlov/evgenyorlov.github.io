@@ -1,0 +1,190 @@
+---
+import { evaluateThreshold, formatRate, scores } from './scores';
+
+interface Props {
+  inputId: string;
+}
+
+const { inputId } = Astro.props;
+const initialThreshold = 50;
+const { tp, fp, tn, fn } = evaluateThreshold(initialThreshold);
+const presets = [
+  { label: 'Higher recall', threshold: 30 },
+  { label: 'Default', threshold: 50 },
+  { label: 'Higher precision', threshold: 80 },
+];
+---
+<figure class="wide">
+  <threshold-explorer style={`--threshold: ${initialThreshold}%`}>
+    <div class="explorer-controls">
+      <div class="threshold-label">
+        <label for={inputId}>Decision threshold</label>
+        <output for={inputId}>{initialThreshold}%</output>
+      </div>
+      <input id={inputId} type="range" min="0" max="100" value={initialThreshold} disabled />
+      <div class="presets" aria-label="Example thresholds" role="group">
+        {presets.map(({ label, threshold }) => (
+          <button type="button" data-threshold={threshold} aria-pressed={threshold === initialThreshold} disabled>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="score-chart" aria-hidden="true">
+      <span>Actual positive</span>
+      <div class="score-track">
+        {scores.positive.map((score) => <span class="dot positive" style={`--score: ${score}%`} />)}
+      </div>
+      <span>Actual negative</span>
+      <div class="score-track">
+        {scores.negative.map((score) => <span class="dot negative" style={`--score: ${score}%`} />)}
+      </div>
+      <div class="axis"><span>0%</span><span>Predicted score</span><span>100%</span></div>
+    </div>
+
+    <dl class="rates">
+      <div><dt>Precision</dt><dd data-metric="precision">{formatRate(tp, tp + fp)}</dd></div>
+      <div><dt>Recall</dt><dd data-metric="recall">{formatRate(tp, tp + fn)}</dd></div>
+    </dl>
+    <table class="matrix">
+      <caption>Confusion matrix</caption>
+      <thead>
+        <tr><td></td><th scope="col">Predicted positive</th><th scope="col">Predicted negative</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Actual positive</th><td data-metric="tp">{tp}</td><td data-metric="fn">{fn}</td></tr>
+        <tr><th scope="row">Actual negative</th><td data-metric="fp">{fp}</td><td data-metric="tn">{tn}</td></tr>
+      </tbody>
+    </table>
+    <noscript><p>Shown at a 50% threshold. Enable JavaScript to explore other thresholds.</p></noscript>
+  </threshold-explorer>
+  <figcaption>
+    Sixteen synthetic examples. Scores at or to the right of the vertical line are classified as positive.
+    A dash means precision is undefined because no examples were classified as positive.
+  </figcaption>
+</figure>
+
+<script>
+  import { evaluateThreshold, formatRate } from './scores';
+
+  class ThresholdExplorer extends HTMLElement {
+    connectedCallback() {
+      const slider = this.querySelector<HTMLInputElement>('input')!;
+      if (!slider.disabled) return;
+      const output = this.querySelector<HTMLOutputElement>('output')!;
+      const buttons = this.querySelectorAll<HTMLButtonElement>('button[data-threshold]');
+
+      const update = () => {
+        const threshold = slider.valueAsNumber;
+        const counts = evaluateThreshold(threshold);
+        const metrics = {
+          ...counts,
+          precision: formatRate(counts.tp, counts.tp + counts.fp),
+          recall: formatRate(counts.tp, counts.tp + counts.fn),
+        };
+        output.value = `${threshold}%`;
+        this.style.setProperty('--threshold', output.value);
+        for (const [name, value] of Object.entries(metrics)) {
+          this.querySelector<HTMLElement>(`[data-metric="${name}"]`)!.textContent = String(value);
+        }
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String(Number(button.dataset.threshold) === threshold));
+        }
+      };
+
+      slider.disabled = false;
+      slider.addEventListener('input', update);
+      for (const button of buttons) {
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          slider.value = button.dataset.threshold!;
+          update();
+        });
+      }
+    }
+  }
+
+  customElements.define('threshold-explorer', ThresholdExplorer);
+</script>
+
+<style>
+  threshold-explorer {
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 1.5rem 0.65rem;
+    padding: clamp(0.9rem, 4vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    background: var(--code-background);
+    font-family: system-ui, sans-serif;
+    font-size: 0.95rem;
+  }
+
+  .threshold-label,
+  .presets,
+  .axis {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .threshold-label output { font-variant-numeric: tabular-nums; font-weight: 650; }
+  input[type='range'] { display: block; width: 100%; margin: 0.55rem 0 0.9rem; accent-color: var(--accent); }
+  .presets { flex-wrap: wrap; justify-content: start; }
+
+  .presets button {
+    padding: 0.3em 0.65em;
+    border: 1px solid var(--rule);
+    border-radius: 0.3rem;
+    background: var(--background);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .presets button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+
+  .score-chart {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+  }
+
+  .score-track {
+    position: relative;
+    height: 1.6rem;
+    margin-inline: 0.35rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .score-track::after {
+    position: absolute;
+    inset-block: 0;
+    left: var(--threshold);
+    border-left: 2px solid var(--ink);
+    content: '';
+  }
+
+  .dot {
+    position: absolute;
+    top: 50%;
+    left: var(--score);
+    width: clamp(0.4rem, 1.4vw, 0.68rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .positive { border-radius: 50%; background: var(--accent); }
+  .negative { border: 2px solid var(--muted); }
+  .axis { grid-column: 2; color: var(--muted); font-size: 0.8rem; }
+
+  .rates { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 0; }
+  .rates > div { padding: 0.65rem 0.85rem; background: var(--background); }
+  .rates dd { margin: 0; font-size: 1.55rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .matrix { display: table; width: 100%; font-size: clamp(0.75rem, 2.4vw, 0.95rem); }
+  .matrix caption { text-align: start; font-weight: 650; }
+  .matrix td { font-variant-numeric: tabular-nums; }
+</style>

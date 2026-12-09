@@ -1,0 +1,41 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPosts } from '../posts';
+import { getTaxonomyTerms, taxonomies, taxonomyKeys } from '../taxonomies';
+
+type Props =
+  | { kind: 'page'; page: CollectionEntry<'pages'> }
+  | { kind: 'taxonomy'; taxonomy: keyof typeof taxonomies; terms: ReturnType<typeof getTaxonomyTerms> };
+
+export async function getStaticPaths() {
+  const [pages, posts] = await Promise.all([getCollection('pages'), getPosts(import.meta.env.DEV)]);
+  return [
+    ...pages.map((page) => ({ params: { page: page.id }, props: { kind: 'page', page } satisfies Props })),
+    ...taxonomyKeys.map((taxonomy) => ({
+      params: { page: taxonomy },
+      props: { kind: 'taxonomy', taxonomy, terms: getTaxonomyTerms(posts, taxonomy) } satisfies Props,
+    })),
+  ];
+}
+
+const props: Props = Astro.props;
+const title = props.kind === 'page' ? props.page.data.title : taxonomies[props.taxonomy];
+const Content = props.kind === 'page' ? (await render(props.page)).Content : undefined;
+---
+<SiteLayout title={title}>
+  <div class="standalone reading-width">
+    <h1>{title}</h1>
+    {Content && <div class="prose"><Content /></div>}
+    {props.kind === 'taxonomy' && (
+      props.terms.length ? (
+        <ul class="term-list">
+          {props.terms.map(({ label, slug, posts }) => (
+            <li><a href={`/${props.taxonomy}/${slug}/`}>{label}</a> <span class="muted">({posts.length})</span></li>
+          ))}
+        </ul>
+      ) : <p class="muted">No {title.toLowerCase()} yet.</p>
+    )}
+  </div>
+</SiteLayout>
