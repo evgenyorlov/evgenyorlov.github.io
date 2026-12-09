@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build",
+    "test:smoke": "python3 scripts/smoke.py",
     "preview": "astro preview"
   },
   "dependencies": {

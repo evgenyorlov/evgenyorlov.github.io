@@ -8,10 +8,11 @@ Use Node.js 24 and npm. From the repository root, run:
 npm ci
 npm run check
 npm run build
+npm run test:smoke
 npm run dev
 ```
 
-The production build writes to `dist/`. The development server previews drafts at `http://localhost:4321/`. Use `npm run preview` to serve a production build locally.
+The production build writes to `dist/`. The smoke test uses Python 3 and checks the generated pages, RSS feeds, and internal links. The development server previews drafts at `http://localhost:4321/`. Use `npm run preview` to serve a production build locally.
 
 ## Where to make changes
 
@@ -24,4 +25,4 @@ The production build writes to `dist/`. The development server previews drafts a
 
 ## Before submitting
 
-Run `npm run check` and `npm run build`, then preview the affected pages. Check `/index.xml` and `/posts/index.xml` when changing post metadata or feed generation. GitHub Actions checks and builds pull requests, and publishes the static build to `gh-pages` on pushes to `main`.
+Run `npm run check`, `npm run build`, and `npm run test:smoke`, then preview the affected pages. GitHub Actions runs these checks on pull requests and publishes the static build to `gh-pages` on pushes to `main`.
