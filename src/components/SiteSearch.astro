@@ -10,7 +10,11 @@
 <dialog id="site-search" aria-labelledby="search-title">
   <header>
     <h2 id="search-title">Search</h2>
-    <form method="dialog"><button type="submit">Close</button></form>
+    <form method="dialog">
+      <button type="submit" class="search-close" aria-label="Close search">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
   </header>
   <label for="search-query">Search pages and posts</label>
   <input id="search-query" type="search" autocomplete="off" autofocus />
@@ -148,5 +152,22 @@
   ul :global(li) { padding: 0.65rem 0; border-top: 1px solid var(--rule); }
   ul :global(p) { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-  button { cursor: pointer; }
+  .search-close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+    font: 1.65rem / 1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .search-close:hover {
+    background: var(--code-background);
+    color: var(--accent);
+  }
 </style>
