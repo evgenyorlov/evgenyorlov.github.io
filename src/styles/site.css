@@ -165,6 +165,10 @@ h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
   padding-block: clamp(4rem, 12vw, 8rem);
 }
 
+.profile h1 {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+}
+
 .profile-role {
   margin: 1rem 0 0;
   color: var(--accent);
