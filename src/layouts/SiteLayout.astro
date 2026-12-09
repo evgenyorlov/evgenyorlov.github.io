@@ -7,9 +7,10 @@ interface Props {
   title?: string;
   description?: string;
   noIndex?: boolean;
+  markdownUrl?: string;
 }
 
-const { title, description = siteDescription, noIndex = false } = Astro.props;
+const { title, description = siteDescription, noIndex = false, markdownUrl } = Astro.props;
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const canonical = noIndex ? undefined : new URL(Astro.url.pathname, Astro.site);
 
@@ -32,6 +33,8 @@ const navigation = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/index.xml" />
+    {canonical && <link rel="describedby" href="/llms.txt" />}
+    {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}

@@ -23,8 +23,9 @@ export async function getStaticPaths() {
 const props: Props = Astro.props;
 const title = props.kind === 'page' ? props.page.data.title : taxonomies[props.taxonomy];
 const Content = props.kind === 'page' ? (await render(props.page)).Content : undefined;
+const markdownUrl = props.kind === 'page' ? `/${props.page.id}/index.md` : undefined;
 ---
-<SiteLayout title={title}>
+<SiteLayout title={title} markdownUrl={markdownUrl}>
   <div class="standalone reading-width">
     <h1>{title}</h1>
     {Content && <div class="prose"><Content /></div>}
