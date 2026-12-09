@@ -13,4 +13,4 @@ Open [localhost:4321](http://localhost:4321/). Standalone pages and posts live i
 
 Before opening a pull request, run `npm run check`, `npm run build`, and `npm run test:smoke`. The smoke test requires Python 3. Pushes to `main` publish the static build to GitHub Pages.
 
-The site code is available under the [MIT License](LICENSE). Articles, personal media, and third-party assets retain their respective rights and licenses.
+The site code is available under the [MIT License](LICENSE). Original content in posts is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) unless otherwise noted. Standalone pages, personal media, and third-party material retain their respective rights and licenses.
