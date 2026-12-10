@@ -286,7 +286,7 @@ h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
   height: auto;
 }
 
-.prose figure { margin-inline: 0; }
+.prose :where(figure) { margin-inline: 0; }
 
 .prose figcaption {
   color: var(--muted);
