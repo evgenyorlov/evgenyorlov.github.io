@@ -1,9 +1,9 @@
 # About me
 
-I'm Evgeny Orlov, a machine learning engineer from Moscow, Russia.
+I'm Evgeny Orlov, a machine learning engineer from Moscow, Russia, now living in London.
 
-For the last 6 years, I've been working on bringing machine learning into production. Most recently, I worked for the largest Russian mortgage processing [company](https://domclick.ru) on applying deep learning to automate data capture from document images.
+I've spent more than a decade working in different areas of machine learning. These days I build the infrastructure behind agentic workflows that automate accounting. Before that I led an applied research group in Document AI, and before that a computer vision team. I started out in recommender systems and, earlier still, quantitative risk modelling.
 
-I am currently searching for a new challenge in my career.
+I write here to think things through, mostly about machine learning and software.
 
-My one-page resume is available [here](/resume).
+You can read more about my work in my [résumé](/resume/).

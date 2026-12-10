@@ -1,6 +1,6 @@
 # Evgeny Orlov
 
-> Evgeny Orlov, machine learning engineer. Writing about building and running machine learning systems.
+> Notes on machine learning and software.
 
 ## Pages
 
