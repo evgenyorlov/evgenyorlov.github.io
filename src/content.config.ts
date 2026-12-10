@@ -8,7 +8,10 @@ const pages = defineCollection({
     pattern: '!(posts)/index.md',
     generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
   }),
-  schema: z.object({ title: z.string() }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+  }),
 });
 
 const posts = defineCollection({

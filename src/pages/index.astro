@@ -9,7 +9,7 @@ import TelegramIcon from '../../assets/icons/telegram.svg';
 import PostList from '../components/PostList.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getPosts } from '../posts';
-import { siteName } from '../site';
+import { siteDescription, siteName } from '../site';
 
 const profileLinks = [
   { label: 'Email', href: 'mailto:mail@eorlov.com', Icon: EmailIcon },
@@ -25,7 +25,7 @@ const posts = (await getPosts()).slice(0, 3);
     <div>
       <h1 id="home-title">{siteName}</h1>
       <p class="profile-role">Machine learning engineer</p>
-      <p class="profile-intro">I build machine learning systems and write about what it takes to put them into production.</p>
+      <p class="profile-intro">{siteDescription}</p>
       <ul class="profile-links" aria-label="Elsewhere">
         {profileLinks.map(({ label, href, Icon }) => (
           <li>

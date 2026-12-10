@@ -24,7 +24,7 @@ const terms = taxonomyKeys.flatMap((taxonomy) =>
   })),
 );
 ---
-<SiteLayout title={post.data.title} description={post.data.description}>
+<SiteLayout title={post.data.title} description={post.data.description} publishedTime={post.data.date}>
   <article class="post">
     <header class="reading-width">
       <h1>{post.data.title}</h1>
