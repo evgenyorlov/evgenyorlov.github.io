@@ -5,6 +5,7 @@
 ## Pages
 
 - [About me](https://www.eorlov.com/about/index.md)
+- [AI usage disclosure](https://www.eorlov.com/ai-usage/index.md)
 - [Contact Information](https://www.eorlov.com/contact/index.md)
 - [Resume](https://www.eorlov.com/resume/index.md)
 
