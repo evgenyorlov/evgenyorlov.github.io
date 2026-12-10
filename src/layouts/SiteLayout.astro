@@ -8,16 +8,21 @@ interface Props {
   description?: string;
   noIndex?: boolean;
   markdownUrl?: string;
+  publishedTime?: Date;
 }
 
-const { title, description = siteDescription, noIndex = false, markdownUrl } = Astro.props;
+const { title, description = siteDescription, noIndex = false, markdownUrl, publishedTime } = Astro.props;
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const canonical = noIndex ? undefined : new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL('/social-preview.jpg', Astro.site);
+const socialImageAlt = 'Illustrated portrait of Evgeny Orlov beside the words “Notes on machine learning and software”';
+const rssUrl = '/index.xml';
 
 const navigation = [
   { label: 'Writing', href: '/posts/' },
   { label: 'About', href: '/about/' },
   { label: 'Contact', href: '/contact/' },
+  { label: 'RSS', href: rssUrl },
 ];
 ---
 <!doctype html>
@@ -32,12 +37,27 @@ const navigation = [
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="alternate" type="application/rss+xml" title={siteName} href="/index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={rssUrl} />
     {canonical && <link rel="describedby" href="/llms.txt" />}
     {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    {canonical && <meta property="og:url" content={canonical} />}
+    {canonical && (
+      <>
+        <meta property="og:url" content={canonical} />
+        <meta property="og:type" content={publishedTime ? 'article' : 'website'} />
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={socialImageAlt} />
+        {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={socialImage} />
+        <meta name="twitter:image:alt" content={socialImageAlt} />
+      </>
+    )}
     <script is:inline>
       try {
         const savedTheme = localStorage.getItem('theme');
@@ -74,7 +94,7 @@ const navigation = [
         <a href="/resume/">Résumé</a>
         <a href="/tags/">Tags</a>
         <a href="/categories/">Categories</a>
-        <a href="/index.xml">RSS</a>
+        <a href={rssUrl}>RSS</a>
       </div>
     </footer>
     <script>
